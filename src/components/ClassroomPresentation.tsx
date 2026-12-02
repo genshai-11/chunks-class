@@ -1904,7 +1904,7 @@ export const ClassroomPresentation: React.FC<ClassroomPresentationProps> = ({
                       <input
                         type="range"
                         min="0.8"
-                        max="2.0"
+                        max="3.0"
                         step="0.1"
                         value={speed}
                         onChange={(e) => setSpeed(parseFloat(e.target.value))}
@@ -2595,12 +2595,12 @@ export const ClassroomPresentation: React.FC<ClassroomPresentationProps> = ({
             <input
               type="range"
               min="0.8"
-              max="2.0"
+              max="3.0"
               step="0.1"
               value={speed}
               onChange={(e) => setSpeed(parseFloat(e.target.value))}
               className="w-20 sm:w-24 accent-[#DC2626] cursor-pointer h-1.5 bg-zinc-200 dark:bg-zinc-700 rounded-lg"
-              title={`Playback speed: ${speed.toFixed(1)}x (0.8x - 2.0x)`}
+              title={`Playback speed: ${speed.toFixed(1)}x (0.8x - 3.0x)`}
             />
             <span className="text-[11px] font-mono font-extrabold text-[#DC2626] min-w-[30px] text-right">
               {speed.toFixed(1)}x
