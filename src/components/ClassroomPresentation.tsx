@@ -151,7 +151,7 @@ export const ClassroomPresentation: React.FC<ClassroomPresentationProps> = ({
     audioSettings?.voice_profile_vi || 'vi-VN-Neural2-A'
   );
   const [speed, setSpeed] = useState<number>(audioSettings?.default_speed || 1.0);
-  const [repeatCount, setRepeatCount] = useState<number>(audioSettings?.repeat_count || 1);
+  const [repeatCount, setRepeatCount] = useState<number>(1);
   const [languageMode, setLanguageMode] = useState<LanguageMode>(
     audioSettings?.language_mode || 'EN_ONLY'
   );
@@ -332,9 +332,6 @@ export const ClassroomPresentation: React.FC<ClassroomPresentationProps> = ({
       if (audioSettings.default_speed && audioSettings.default_speed !== speed) {
         setSpeed(audioSettings.default_speed);
       }
-      if (audioSettings.repeat_count && audioSettings.repeat_count !== repeatCount) {
-        setRepeatCount(audioSettings.repeat_count);
-      }
       if (audioSettings.part_announce_enabled !== undefined && audioSettings.part_announce_enabled !== isPartAnnounceEnabled) {
         setIsPartAnnounceEnabled(audioSettings.part_announce_enabled);
       }
@@ -360,7 +357,6 @@ export const ClassroomPresentation: React.FC<ClassroomPresentationProps> = ({
       audioSettings.voice_profile_vi !== selectedVoiceVi ||
       audioSettings.language_mode !== languageMode ||
       audioSettings.default_speed !== speed ||
-      audioSettings.repeat_count !== repeatCount ||
       audioSettings.part_announce_enabled !== isPartAnnounceEnabled ||
       audioSettings.part_intro_autoplay_chunk !== isPartAutoplayChunk ||
       audioSettings.part_transition_chime_enabled !== isPartChimeEnabled;
@@ -373,19 +369,19 @@ export const ClassroomPresentation: React.FC<ClassroomPresentationProps> = ({
           language_mode: languageMode,
           auto_advance_delay_sec: 0,
           default_speed: speed,
-          repeat_count: repeatCount
+          repeat_count: 1
         }),
         voice_profile_en: selectedVoice,
         voice_profile_vi: selectedVoiceVi,
         language_mode: languageMode,
         default_speed: speed,
-        repeat_count: repeatCount,
+        repeat_count: 1,
         part_announce_enabled: isPartAnnounceEnabled,
         part_intro_autoplay_chunk: isPartAutoplayChunk,
         part_transition_chime_enabled: isPartChimeEnabled
       });
     }
-  }, [selectedVoice, selectedVoiceVi, speed, repeatCount, languageMode, isPartAnnounceEnabled, isPartAutoplayChunk, isPartChimeEnabled]);
+  }, [selectedVoice, selectedVoiceVi, speed, languageMode, isPartAnnounceEnabled, isPartAutoplayChunk, isPartChimeEnabled]);
 
   const handleStartPrepareAudio = async () => {
     if (chunks.length === 0) return;
@@ -1052,9 +1048,9 @@ export const ClassroomPresentation: React.FC<ClassroomPresentationProps> = ({
     }
   };
 
-  // Set Loop Repeat Count (Keys 1, 2, 3)
-  const handleSetLoop = (count: number) => {
-    setRepeatCount(count);
+  // Quick Playback Speed Presets (Keys 1, 2, 3 -> 1.0x, 2.0x, 3.0x)
+  const handleSetLoop = (presetSpeed: number) => {
+    setSpeed(presetSpeed);
   };
 
   // Hook Wireless Hardware Clicker
@@ -2607,18 +2603,18 @@ export const ClassroomPresentation: React.FC<ClassroomPresentationProps> = ({
             </span>
           </div>
 
-          {/* Loop Count */}
+          {/* Quick Speed Presets */}
           <div className="flex items-center gap-0.5 bg-zinc-100 dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 p-0.5 rounded-lg text-xs font-mono font-bold">
-            {[1, 2, 3].map((r) => (
+            {[1, 2, 3].map((s) => (
               <button
-                key={r}
-                onClick={() => setRepeatCount(r)}
+                key={s}
+                onClick={() => setSpeed(s)}
                 className={`px-2 py-1 rounded-md transition-colors cursor-pointer text-[11px] ${
-                  repeatCount === r ? 'bg-amber-500 text-white shadow-xs' : 'text-zinc-600 dark:text-zinc-300 hover:text-zinc-900'
+                  Math.abs(speed - s) < 0.05 ? 'bg-amber-500 text-white shadow-xs' : 'text-zinc-600 dark:text-zinc-300 hover:text-zinc-900'
                 }`}
-                title={`Repeat ${r} times (Key ${r})`}
+                title={`Playback speed: ${s}.0x (Key ${s})`}
               >
-                {r}x
+                {s}x
               </button>
             ))}
           </div>
