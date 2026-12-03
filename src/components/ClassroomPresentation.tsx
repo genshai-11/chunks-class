@@ -1942,7 +1942,7 @@ export const ClassroomPresentation: React.FC<ClassroomPresentationProps> = ({
 
                     <div>
                       <label className="block font-bold text-[10px] uppercase tracking-wider text-zinc-500 mb-1.5">
-                        Phát
+                        Repeat Count
                       </label>
                       <div className="grid grid-cols-3 gap-1.5">
                         {[1, 2, 3].map((r) => (
@@ -1958,7 +1958,7 @@ export const ClassroomPresentation: React.FC<ClassroomPresentationProps> = ({
                                 : 'border-zinc-200 bg-zinc-50 text-zinc-700 hover:bg-zinc-100'
                             }`}
                           >
-                            {r} lần
+                            {r === 1 ? '1 time' : `${r} times`}
                           </button>
                         ))}
                       </div>
@@ -1966,20 +1966,22 @@ export const ClassroomPresentation: React.FC<ClassroomPresentationProps> = ({
 
                     <div className={repeatCount === 1 ? 'opacity-50' : ''}>
                       <label className="block font-bold text-[10px] uppercase tracking-wider text-zinc-500 mb-1.5">
-                        Nghỉ giữa các lần
+                        Repeat Delay
                       </label>
                       <div className="flex items-center gap-1.5">
                         <select
                           value={repeatDelayPresetValue}
                           onChange={handleRepeatDelayPresetChange}
                           disabled={repeatCount === 1}
+                          aria-label="Repeat delay preset"
+                          title="Delay between repeats"
                           className={`flex-1 py-1.5 px-2 rounded-xl border text-xs font-mono font-bold cursor-pointer disabled:cursor-not-allowed ${
                             highContrastDark ? 'border-zinc-800 bg-zinc-900 text-zinc-300' : 'border-zinc-200 bg-zinc-50 text-zinc-700'
                           }`}
                         >
-                          <option value="1">1 giây</option>
-                          <option value="2">2 giây</option>
-                          <option value="custom">Tùy chỉnh</option>
+                          <option value="1">1s</option>
+                          <option value="2">2s</option>
+                          <option value="custom">Custom</option>
                         </select>
                         <input
                           key={`popover-delay-${repeatDelaySec}`}
@@ -1991,12 +1993,13 @@ export const ClassroomPresentation: React.FC<ClassroomPresentationProps> = ({
                           disabled={repeatCount === 1}
                           onBlur={(e) => commitRepeatDelayInput(e.currentTarget)}
                           onKeyDown={(e) => { if (e.key === 'Enter') e.currentTarget.blur(); }}
+                          aria-label="Repeat delay in seconds"
                           className={`w-16 py-1.5 px-2 rounded-xl border text-xs font-mono font-bold text-right disabled:cursor-not-allowed ${
                             highContrastDark ? 'border-zinc-800 bg-zinc-900 text-zinc-300' : 'border-zinc-200 bg-zinc-50 text-zinc-700'
                           }`}
-                          title="Số giây nghỉ giữa các lần phát (0.5 - 10)"
+                          title="Delay between repeats (0.5–10s)"
                         />
-                        <span className="text-xs font-mono font-bold text-zinc-500">giây</span>
+                        <span className="text-xs font-mono font-bold text-zinc-500">s</span>
                       </div>
                     </div>
 
@@ -2691,37 +2694,39 @@ export const ClassroomPresentation: React.FC<ClassroomPresentationProps> = ({
           <div className={`flex items-center gap-1.5 px-2 py-1 rounded-xl border ${
             highContrastDark ? 'bg-zinc-800/80 border-zinc-700' : 'bg-zinc-100/90 border-zinc-200'
           }`}>
-            <span className="text-[11px] font-mono font-bold text-zinc-500 dark:text-zinc-400">Phát:</span>
+            <span className="text-[11px] font-mono font-bold text-zinc-500 dark:text-zinc-400">Repeat:</span>
             <select
               value={repeatCount}
               onChange={handleRepeatCountChange}
+              aria-label="Repeat count"
               className={`text-[11px] font-mono font-bold rounded-md px-1 py-0.5 cursor-pointer outline-none ${
                 highContrastDark ? 'bg-zinc-900 text-zinc-100' : 'bg-white text-zinc-800'
               }`}
-              title="Số lần phát mỗi câu"
+              title="Repeat count per chunk"
             >
               {[1, 2, 3].map((r) => (
-                <option key={r} value={r}>{r} lần</option>
+                <option key={r} value={r}>{r === 1 ? '1 time' : `${r} times`}</option>
               ))}
             </select>
             <span
               className={`text-[11px] font-mono font-bold text-zinc-500 dark:text-zinc-400 ${repeatCount === 1 ? 'opacity-40' : ''}`}
-              title="Nghỉ giữa các lần"
+              title="Delay between repeats"
             >
-              Nghỉ:
+              Delay:
             </span>
             <select
               value={repeatDelayPresetValue}
               onChange={handleRepeatDelayPresetChange}
               disabled={repeatCount === 1}
+              aria-label="Repeat delay preset"
               className={`text-[11px] font-mono font-bold rounded-md px-1 py-0.5 cursor-pointer outline-none disabled:opacity-40 disabled:cursor-not-allowed ${
                 highContrastDark ? 'bg-zinc-900 text-zinc-100' : 'bg-white text-zinc-800'
               }`}
-              title="Nghỉ giữa các lần"
+              title="Delay between repeats"
             >
-              <option value="1">1 giây</option>
-              <option value="2">2 giây</option>
-              <option value="custom">Tùy chỉnh</option>
+              <option value="1">1s</option>
+              <option value="2">2s</option>
+              <option value="custom">Custom</option>
             </select>
             <input
               key={`dock-delay-${repeatDelaySec}`}
@@ -2733,10 +2738,11 @@ export const ClassroomPresentation: React.FC<ClassroomPresentationProps> = ({
               disabled={repeatCount === 1}
               onBlur={(e) => commitRepeatDelayInput(e.currentTarget)}
               onKeyDown={(e) => { if (e.key === 'Enter') e.currentTarget.blur(); }}
+              aria-label="Repeat delay in seconds"
               className={`w-12 text-[11px] font-mono font-bold rounded-md px-1 py-0.5 text-right outline-none disabled:opacity-40 disabled:cursor-not-allowed ${
                 highContrastDark ? 'bg-zinc-900 text-zinc-100' : 'bg-white text-zinc-800'
               }`}
-              title="Số giây nghỉ giữa các lần phát (0.5 - 10)"
+              title="Delay between repeats (0.5–10s)"
             />
             <span className={`text-[11px] font-mono font-bold text-zinc-500 dark:text-zinc-400 ${repeatCount === 1 ? 'opacity-40' : ''}`}>s</span>
           </div>
