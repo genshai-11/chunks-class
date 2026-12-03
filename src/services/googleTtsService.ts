@@ -1990,7 +1990,8 @@ class AudioPlayService {
     repeatCount: number = 1,
     onStepChange?: (step: 'en' | 'vi' | 'idle') => void,
     vietnameseAudioUrl?: string | null,
-    chunk?: ChunkItem
+    chunk?: ChunkItem,
+    repeatDelayMs: number = 600
   ): Promise<void> {
     this.stop();
     const seqId = this.activeSequenceId;
@@ -2035,7 +2036,7 @@ class AudioPlayService {
 
         if (r < repeatCount - 1) {
           if (this.activeSequenceId !== seqId) return;
-          await new Promise(res => setTimeout(res, 600));
+          await new Promise(res => setTimeout(res, repeatDelayMs));
         }
       }
     } catch (seqErr) {

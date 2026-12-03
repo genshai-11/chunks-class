@@ -152,6 +152,8 @@ export const ClassroomPresentation: React.FC<ClassroomPresentationProps> = ({
   );
   const [speed, setSpeed] = useState<number>(audioSettings?.default_speed || 1.0);
   const [repeatCount, setRepeatCount] = useState<number>(1);
+  // Seconds between repeats (session-only, not persisted; resets to 1s each time Focus Mode opens)
+  const [repeatDelaySec, setRepeatDelaySec] = useState<number>(1);
   const [languageMode, setLanguageMode] = useState<LanguageMode>(
     audioSettings?.language_mode || 'EN_ONLY'
   );
@@ -819,7 +821,8 @@ export const ClassroomPresentation: React.FC<ClassroomPresentationProps> = ({
           }
         },
         targetChunk.audio_url_human_vi || targetChunk.audio_url_vi || null,
-        targetChunk
+        targetChunk,
+        repeatDelaySec * 1000
       );
     } catch (err) {
       console.warn('[ClassroomPresentation] Audio playback error:', err);
@@ -1052,6 +1055,35 @@ export const ClassroomPresentation: React.FC<ClassroomPresentationProps> = ({
   const handleSetLoop = (presetSpeed: number) => {
     setSpeed(presetSpeed);
   };
+
+  // Repeat count & repeat delay controls (blur after change so the presenter clicker keeps working)
+  const handleRepeatCountChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
+    setRepeatCount(Number(e.target.value));
+    e.currentTarget.blur();
+  };
+
+  const handleRepeatDelayPresetChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
+    const value = e.target.value;
+    if (value === 'custom') {
+      if (repeatDelaySec === 1 || repeatDelaySec === 2) setRepeatDelaySec(1.5);
+    } else {
+      setRepeatDelaySec(Number(value));
+    }
+    e.currentTarget.blur();
+  };
+
+  const commitRepeatDelayInput = (input: HTMLInputElement) => {
+    const parsed = parseFloat(input.value);
+    if (isNaN(parsed)) {
+      input.value = String(repeatDelaySec);
+      return;
+    }
+    const next = Math.min(10, Math.max(0.5, Math.round(parsed * 2) / 2));
+    input.value = String(next);
+    setRepeatDelaySec(next);
+  };
+
+  const repeatDelayPresetValue = repeatDelaySec === 1 || repeatDelaySec === 2 ? String(repeatDelaySec) : 'custom';
 
   // Hook Wireless Hardware Clicker
   usePresenterClicker({
@@ -1917,7 +1949,7 @@ export const ClassroomPresentation: React.FC<ClassroomPresentationProps> = ({
                           <button
                             key={r}
                             type="button"
-                            onClick={() => setRepeatCount(r)}
+                            onClick={(e) => { setRepeatCount(r); e.currentTarget.blur(); }}
                             className={`py-1.5 px-3 rounded-xl border text-xs font-mono font-bold transition-all cursor-pointer text-center ${
                               repeatCount === r
                                 ? 'bg-amber-500 text-white border-amber-600 shadow-xs'
@@ -1926,9 +1958,48 @@ export const ClassroomPresentation: React.FC<ClassroomPresentationProps> = ({
                                 : 'border-zinc-200 bg-zinc-50 text-zinc-700 hover:bg-zinc-100'
                             }`}
                           >
-                            {r}x
+                            {r === 1 ? '1 time' : `${r} times`}
                           </button>
                         ))}
+                      </div>
+                    </div>
+
+                    <div className={repeatCount === 1 ? 'opacity-50' : ''}>
+                      <label className="block font-bold text-[10px] uppercase tracking-wider text-zinc-500 mb-1.5">
+                        Repeat Delay
+                      </label>
+                      <div className="flex items-center gap-1.5">
+                        <select
+                          value={repeatDelayPresetValue}
+                          onChange={handleRepeatDelayPresetChange}
+                          disabled={repeatCount === 1}
+                          aria-label="Repeat delay preset"
+                          title="Delay between repeats"
+                          className={`flex-1 py-1.5 px-2 rounded-xl border text-xs font-mono font-bold cursor-pointer disabled:cursor-not-allowed ${
+                            highContrastDark ? 'border-zinc-800 bg-zinc-900 text-zinc-300' : 'border-zinc-200 bg-zinc-50 text-zinc-700'
+                          }`}
+                        >
+                          <option value="1">1s</option>
+                          <option value="2">2s</option>
+                          <option value="custom">Custom</option>
+                        </select>
+                        <input
+                          key={`popover-delay-${repeatDelaySec}`}
+                          type="number"
+                          min="0.5"
+                          max="10"
+                          step="0.5"
+                          defaultValue={repeatDelaySec}
+                          disabled={repeatCount === 1}
+                          onBlur={(e) => commitRepeatDelayInput(e.currentTarget)}
+                          onKeyDown={(e) => { if (e.key === 'Enter') e.currentTarget.blur(); }}
+                          aria-label="Repeat delay in seconds"
+                          className={`w-16 py-1.5 px-2 rounded-xl border text-xs font-mono font-bold text-right disabled:cursor-not-allowed ${
+                            highContrastDark ? 'border-zinc-800 bg-zinc-900 text-zinc-300' : 'border-zinc-200 bg-zinc-50 text-zinc-700'
+                          }`}
+                          title="Delay between repeats (0.5–10s)"
+                        />
+                        <span className="text-xs font-mono font-bold text-zinc-500">s</span>
                       </div>
                     </div>
 
@@ -2617,6 +2688,63 @@ export const ClassroomPresentation: React.FC<ClassroomPresentationProps> = ({
                 {s}x
               </button>
             ))}
+          </div>
+
+          {/* Repeat Count & Repeat Delay (session-only) */}
+          <div className={`flex items-center gap-1.5 px-2 py-1 rounded-xl border ${
+            highContrastDark ? 'bg-zinc-800/80 border-zinc-700' : 'bg-zinc-100/90 border-zinc-200'
+          }`}>
+            <span className="text-[11px] font-mono font-bold text-zinc-500 dark:text-zinc-400">Repeat:</span>
+            <select
+              value={repeatCount}
+              onChange={handleRepeatCountChange}
+              aria-label="Repeat count"
+              className={`text-[11px] font-mono font-bold rounded-md px-1 py-0.5 cursor-pointer outline-none ${
+                highContrastDark ? 'bg-zinc-900 text-zinc-100' : 'bg-white text-zinc-800'
+              }`}
+              title="Repeat count per chunk"
+            >
+              {[1, 2, 3].map((r) => (
+                <option key={r} value={r}>{r === 1 ? '1 time' : `${r} times`}</option>
+              ))}
+            </select>
+            <span
+              className={`text-[11px] font-mono font-bold text-zinc-500 dark:text-zinc-400 ${repeatCount === 1 ? 'opacity-40' : ''}`}
+              title="Delay between repeats"
+            >
+              Delay:
+            </span>
+            <select
+              value={repeatDelayPresetValue}
+              onChange={handleRepeatDelayPresetChange}
+              disabled={repeatCount === 1}
+              aria-label="Repeat delay preset"
+              className={`text-[11px] font-mono font-bold rounded-md px-1 py-0.5 cursor-pointer outline-none disabled:opacity-40 disabled:cursor-not-allowed ${
+                highContrastDark ? 'bg-zinc-900 text-zinc-100' : 'bg-white text-zinc-800'
+              }`}
+              title="Delay between repeats"
+            >
+              <option value="1">1s</option>
+              <option value="2">2s</option>
+              <option value="custom">Custom</option>
+            </select>
+            <input
+              key={`dock-delay-${repeatDelaySec}`}
+              type="number"
+              min="0.5"
+              max="10"
+              step="0.5"
+              defaultValue={repeatDelaySec}
+              disabled={repeatCount === 1}
+              onBlur={(e) => commitRepeatDelayInput(e.currentTarget)}
+              onKeyDown={(e) => { if (e.key === 'Enter') e.currentTarget.blur(); }}
+              aria-label="Repeat delay in seconds"
+              className={`w-12 text-[11px] font-mono font-bold rounded-md px-1 py-0.5 text-right outline-none disabled:opacity-40 disabled:cursor-not-allowed ${
+                highContrastDark ? 'bg-zinc-900 text-zinc-100' : 'bg-white text-zinc-800'
+              }`}
+              title="Delay between repeats (0.5–10s)"
+            />
+            <span className={`text-[11px] font-mono font-bold text-zinc-500 dark:text-zinc-400 ${repeatCount === 1 ? 'opacity-40' : ''}`}>s</span>
           </div>
         </div>
 
